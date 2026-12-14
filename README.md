@@ -1,7 +1,33 @@
-# stepper_card
-Stepper Card for new stepper slice
+# stepper-encoder
 
-# TODO
-- [ ] Add SPI/I2C connectors (maybe QUIIC) for encoder for eventual closed loop control (or just move to Dsub or something all encompassing)
-- [ ] Finalize board dimensions
-- [ ] add mounting holes and other ways to secure mechanically
+A magnetic encoder that mounts on the back of a dual-shaft NEMA17 or NEMA23 stepper motor and
+reports the shaft's absolute angle to [Slice_STPC](https://github.com/feastorg/Slice_STPC), which
+closes the loop.
+
+**Status:** concept. Design tracked in this repository's issues.
+
+## Design
+
+- Sensor: AS5047P (14-bit absolute, SPI) over a diametric magnet on the rear shaft.
+- Link: RS-422 on SCK, CS and MISO over one shielded Cat5e cable with RJ45; the module always
+  reads the angle register (MOSI tied high). 5 V arrives on the fourth pair and is regulated to
+  3.3 V on the module.
+- Mount: on two of the motor's own screws with spacers per motor size; the magnet sits in a
+  press-fit holder, centred by a jig.
+- The driver stays on the Slice; this board carries no motor power.
+
+Single-shaft motors run open-loop on STPC.
+
+## History: the stepper card (tag `card-r0`)
+
+This repository first held `stepper_card`, a DRV8825 driver on a PCIe x1 edge card for STPC r1.
+It was retired in December 2026 before it was built:
+
+- It stood about 54 mm above its socket, more than any Slice case allows.
+- V3P3OUT had no bypass capacitor (the DRV8825 datasheet asks for 0.47 uF).
+- The 0.1 ohm sense resistors were 0603, about 0.2 W at 1.5-2 A.
+- The VREF pot spanned 0-3.3 V, a setting of up to 6.6 A.
+- nENBL was not connected, so firmware could not release the motor.
+
+Tag `card-r0` marks the design. Its KiCad files stay in `stepper_card/` until the encoder
+design replaces them.
