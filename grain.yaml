@@ -1,11 +1,11 @@
 grain_schema_version: "1.0"
 
 # ── Identity ──────────────────────────────────────────────────────────────────
-id: "stepper-card"
-name: "Stepper Card"
-status: "prototype"
-category: "card"
-summary: "PCIe-edge stepper motor driver card designed to plug into Slice_STPC."
+id: "stepper-encoder"
+name: "Stepper Encoder"
+status: "concept"
+category: "module"
+summary: "Motor-mounted AS5047P magnetic encoder for NEMA17/23 steppers, read by Slice_STPC over RS-422."
 
 # ── Versioning ────────────────────────────────────────────────────────────────
 version:
@@ -19,7 +19,7 @@ license:
 
 # ── Repository ────────────────────────────────────────────────────────────────
 repository:
-  url: "https://github.com/feastorg/stepper_card"
+  url: "https://github.com/feastorg/stepper-encoder"
 
 # ── Compatibility ─────────────────────────────────────────────────────────────
 compatibility:
@@ -30,7 +30,7 @@ related_slices:
 
 # ── Hardware ──────────────────────────────────────────────────────────────────
 hardware:
-  form_factor: "pcie-edge"
+  form_factor: "nema-rear-mount"
   pcb_layers: null
 
 # ── Firmware ──────────────────────────────────────────────────────────────────
@@ -38,5 +38,5 @@ firmware: null
 
 # ── Metadata ──────────────────────────────────────────────────────────────────
 metadata:
-  tags: ["stepper", "motor", "card", "driver", "pcie-edge"]
-  updated: "2026-06-12"
+  tags: ["stepper", "encoder", "as5047p", "rs-422", "closed-loop", "nema17", "nema23"]
+  updated: "2026-12-13"
