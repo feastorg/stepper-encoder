@@ -44,7 +44,7 @@ The same jack and pin numbers as STPC's J7-J10. Use a straight shielded Cat5e ca
 | shell | cable shield | GND at STPC |
 
 **It is not an Ethernet port.** Never plug it into a network. A 24 to 48 V passive PoE supply
-destroys U3 and STPC's CS driver.
+exceeds the ratings of U3 and STPC's CS driver, and will probably destroy them.
 
 ## SPI clock
 
