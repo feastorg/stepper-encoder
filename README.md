@@ -131,7 +131,9 @@ Cat5e's usual maximum of about 540 ns per 100 m.
   is a magnet in line with a steel cylinder, solved numerically. It leaves out the motor's own steel
   and magnets, and nothing is measured.
 - **At the first assembly, read DIAAGC through TP3 and write down AGC.** MAGL and MAGH must be 0, and
-  AGC well away from 255, where the field is too weak. The cable cannot show this later.
+  AGC well away from 255, where the field is too weak. The cable cannot show this later. Leave the
+  encoder on Slice_STPC, wire a 3.3 V SPI data output of its Pico to TP3 and GND to TP2, and send the
+  read command for 0x3FFC with even parity. The answer comes in the next frame.
 - A stronger grade with the 6 mm magnet needs a gap of at least 1.25 mm: at 1.0 mm I calculate
   66 mT for a remanence of 1.32 T, and 70 mT, the limit, at about 1.38 T.
 - A hot magnet is weaker, by about 8 % at 100 °C. That leaves 37 mT for the 8 x 3 mm magnet at
