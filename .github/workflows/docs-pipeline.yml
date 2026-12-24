@@ -34,7 +34,7 @@ permissions:
 jobs:
   # Validates the board's manifest. A Loaf passes `manifest_path: loaf.yaml`.
   validate-manifest:
-    uses: feastorg/bread-infra/.github/workflows/validate-manifest.yml@v1.21.25
+    uses: feastorg/bread-infra/.github/workflows/validate-manifest.yml@v1.21.30
     with:
       manifest_path: grain.yaml
       schema_ref: schema-v2.5
@@ -43,10 +43,10 @@ jobs:
   # (error-severity) schematic-parity gate, every library reference resolving,
   # and un-swapped Makefile targets. Green here means the board is done.
   validate-board:
-    uses: feastorg/bread-infra/.github/workflows/validate-board.yml@v1.21.25
+    uses: feastorg/bread-infra/.github/workflows/validate-board.yml@v1.21.30
 
   kibot:
-    uses: feastorg/bread-infra/.github/workflows/kibot-ci.yml@v1.21.25
+    uses: feastorg/bread-infra/.github/workflows/kibot-ci.yml@v1.21.30
 
   # The one check branch protection requires. It passes only if every job it
   # needs ended as success or skipped. A job added above joins `needs:`.
