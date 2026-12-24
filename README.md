@@ -1,23 +1,117 @@
 # stepper-encoder
 
-A magnetic encoder that mounts on the back of a dual-shaft NEMA17 or NEMA23 stepper motor and
-reports the shaft's absolute angle to [Slice_STPC](https://github.com/feastorg/Slice_STPC), which
-closes the loop.
+A magnetic encoder that mounts on the back of a dual-shaft NEMA17 stepper motor and reports the
+shaft's absolute angle to [Slice_STPC](https://github.com/feastorg/Slice_STPC), which closes the
+loop. A NEMA23 takes the same board on an adapter plate.
 
-**Status:** concept. Design tracked in this repository's issues.
+**Board:** KiCad project in [`hardware/`](hardware/) · 42 x 48.25 mm, two layers, parts for JLC on
+one side · details in [`grain.yaml`](grain.yaml)
+
+## Status
+
+- Revision: r1. Not yet ordered, built or tested.
+- The magnet holder, spacers and centring jig are in
+  [#3](https://github.com/feastorg/stepper-encoder/issues/3).
 
 ## Design
 
-- Sensor: AS5047P (14-bit absolute, SPI) over a diametric magnet on the rear shaft.
-- Link: RS-422 to the Slice, with 5 V regulated to 3.3 V on the module. Carrying SCK, CS and
-  MISO with MOSI held high reads only the angle register and leaves a Cat5e pair for 5 V;
-  carrying MOSI too allows the magnet diagnostics (DIAAGC) but needs another path for 5 V.
-  The choice is open in #2.
-- Mount: on two of the motor's own screws with spacers per motor size; the magnet sits in a
-  press-fit holder, centred by a jig.
-- The driver stays on the Slice; this board carries no motor power.
+- **Sensor:** U1, AS5047P, 14-bit absolute angle over SPI. It runs in its 3.3 V mode: VDD and
+  VDD3V3 are tied together with 100 nF beside them.
+- **Angle only:** MOSI is held high, so every frame is `0xFFFF`: read ANGLECOM, with even parity.
+  The magnet diagnostics (DIAAGC) cannot be read over the cable. At the bench, a tool can drive
+  MOSI at test pad TP3.
+- **Link:** RS-422. U2 receives SCK and drives MISO; U3 receives CS. Both are THVD1451, rated for
+  18 kV contact discharge (IEC 61000-4-2) on the bus pins, with receivers that read high on an
+  open, shorted or idle pair.
+- **Termination:** R1 and R2, 120 ohm, on SCK and CS here. STPC has the 120 ohm on MISO.
+- **Idle level:** U1 releases MISO while CS is high, and R3 then holds it high.
+- **Supply:** 5 V from the cable. D1 clamps it, and U4 (MCP1703A, 16 V input) makes 3.3 V.
+- **Shield:** grounded at STPC only. C6, 1 nF 2 kV, takes a discharge on the shell to GND here.
+- J1's green LED shows 3.3 V.
+- The board carries no motor power.
 
-Single-shaft motors run open-loop on STPC.
+## J1 pinout
+
+The same jack and pin numbers as STPC's J7-J10. Use a straight shielded Cat5e cable.
+
+| Pin | Signal | Direction |
+| --- | --- | --- |
+| 1, 2 | SCK+, SCK- | from STPC |
+| 3, 6 | MISO+, MISO- | to STPC |
+| 4 | +5 V | from STPC, through its 0.2 A PTC |
+| 5 | GND | |
+| 7, 8 | CS+, CS- | from STPC |
+| shell | cable shield | GND at STPC |
+
+It is not an Ethernet port. Do not plug it into a network or a PoE supply.
+
+## SPI clock
+
+The AS5047P uses SPI mode 1: it shifts MISO out on the rising edge of SCK, and STPC samples it on
+the falling edge. So SCK out and MISO back must fit in half a clock period. The worst case for
+1 m of cable, from the datasheets' maximum values:
+
+| Step | Part | ns |
+| --- | --- | --- |
+| 3.3 V to 5 V | STPC U13, SN74LVC8T245 | 4.4 |
+| SCK driver | STPC U6, AM26C31 | 12 |
+| Cable out, 1 m | Cat5e, 5.4 ns/m | 5.4 |
+| SCK receiver | U2, THVD1451 | 40 |
+| SCK to MISO valid | U1, AS5047P | 51 |
+| MISO driver | U2, THVD1451 | 20 |
+| Cable back, 1 m | Cat5e, 5.4 ns/m | 5.4 |
+| MISO receiver | STPC U8, AM26LV32E | 26 |
+| Port multiplexer | STPC U10, 74HC151 at 3.3 V | 126 |
+| **Total** | | **290** |
+
+- **1 MHz:** half a period is 500 ns, which leaves 210 ns. Start here, as STPC's README says.
+- **1.6 MHz** is the limit for sampling on the falling edge, with 20 ns left for the Pico.
+- **Above that**, the Pico must sample late, which its PIO can do. This board's own share is
+  111 ns; STPC's 74HC151 is the largest single delay.
+- **Cable length:** each metre adds 10.8 ns. At 1 MHz the timing alone allows more than 15 m, but
+  the supply drop and noise are not checked past 1 m. The bench test is
+  [Slice_STPC#30](https://github.com/feastorg/Slice_STPC/issues/30).
+- **Chip select:** the AS5047P needs 350 ns from CS low to the first SCK edge, and CS high for
+  350 ns between frames. STPC's 74HC138 delays CS only, so allow 500 ns.
+
+The 74HC151 figure is interpolated between its 2 V and 4.5 V limits at 85 °C. The cable figure is
+Cat5e's usual maximum of about 540 ns per 100 m.
+
+## Magnet and mounting
+
+- The shaft axis is the centre of U1. It is marked with a cross on the outer side. U1 faces the
+  motor.
+- **Magnet:** diametric NdFeB, 8 x 3 mm or 6 x 2.5 mm, SH grade (150 °C) or better.
+- **Air gap:** 1.0 to 1.5 mm from the magnet's face to the top of U1. The AS5047P needs 35 to
+  70 mT at its die. I calculate, for a remanence of 1.17 T at 25 °C:
+
+| Gap | 8 x 3 mm | 6 x 2.5 mm |
+| --- | --- | --- |
+| 1.0 mm | 45 mT | 59 mT |
+| 1.5 mm | 41 mT | 47 mT |
+| 2.0 mm | 35 mT | 37 mT |
+
+- A hot magnet is weaker, by about 8 % at 100 °C. That leaves 37 mT for the 8 x 3 mm magnet at
+  1.5 mm, but too little at 2.0 mm.
+- **Centring:** within 0.5 mm. There the datasheet's error grows from 0.8 to 1.2 degrees.
+- **Board height:** U1 is at most 1.2 mm tall, so the magnet's face sits 2.2 to 2.7 mm from the
+  board. Within 9 mm of the axis no other part is taller than 1.5 mm.
+- **Holes:** four, 3.2 mm, on NEMA17's 31 mm square, for the motor's own M3 screws through
+  spacers. Two are enough. The holes are bare, so the board does not connect to the motor case.
+- The jack side reaches 6 mm past a 42 mm motor, with the plug beyond that. Turn the board so that
+  it clears the motor's leads.
+- **NEMA23:** the rear screws have no standard pattern, so an adapter plate carries the 31 mm
+  square.
+- **Temperature:** 85 °C at the board, set by the jack. A motor case can reach 80 to 100 °C, so
+  make the spacers from a material that takes the heat and insulates.
+
+## Assembly
+
+- 17 fitted parts: JLC places 16, all on the motor side, and J1 is soldered by hand on the outer
+  side.
+- Snap the JLC panel's rails off and sand the edge before soldering J1, which overhangs it by
+  0.5 mm.
+- The MPN and LCSC numbers are in the schematic.
 
 ## History: the stepper card (tag `card-r0`)
 
@@ -32,5 +126,8 @@ It was retired in December 2026 before it was built:
 - The VREF pot spanned 0-3.3 V, a setting of up to 6.6 A.
 - nENBL was not connected, so firmware could not release the motor.
 
-Tag `card-r0` marks the design. Its KiCad files stay in `stepper_card/` until the encoder
-design replaces them.
+Its KiCad files are at tag `card-r0`.
+
+## License
+
+GPL-3.0-only. See [LICENSE](LICENSE).
