@@ -3,13 +3,13 @@ grain_schema_version: "1.0"
 # ── Identity ──────────────────────────────────────────────────────────────────
 id: "stepper-encoder"
 name: "Stepper Encoder"
-status: "concept"
+status: "prototype"
 category: "module"
 summary: "Motor-mounted AS5047P magnetic encoder for NEMA17/23 steppers, read by Slice_STPC over RS-422."
 
 # ── Versioning ────────────────────────────────────────────────────────────────
 version:
-  hardware: null
+  hardware: "r1"
 
 # ── Licensing ─────────────────────────────────────────────────────────────────
 license:
@@ -31,7 +31,7 @@ related_slices:
 # ── Hardware ──────────────────────────────────────────────────────────────────
 hardware:
   form_factor: "nema-rear-mount"
-  pcb_layers: null
+  pcb_layers: 2
 
 # ── Firmware ──────────────────────────────────────────────────────────────────
 firmware: null
@@ -39,4 +39,4 @@ firmware: null
 # ── Metadata ──────────────────────────────────────────────────────────────────
 metadata:
   tags: ["stepper", "encoder", "as5047p", "rs-422", "closed-loop", "nema17", "nema23"]
-  updated: "2026-12-13"
+  updated: "2026-12-23"
