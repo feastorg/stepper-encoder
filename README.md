@@ -70,8 +70,8 @@ the falling edge. So SCK out and MISO back must fit in half a clock period. The 
 - **Above that**, the Pico must sample late, which its PIO can do. This board's own share is
   111 ns; STPC's 74HC151 is the largest single delay.
 - **Cable length:** each metre adds 10.8 ns. At 1 MHz the timing alone allows more than 15 m, but
-  the supply drop and noise are not checked past 1 m. The bench test is
-  [Slice_STPC#30](https://github.com/feastorg/Slice_STPC/issues/30).
+  the supply drop and noise are not checked past 1 m. **Use 1 m or less until the bench test,
+  [Slice_STPC#30](https://github.com/feastorg/Slice_STPC/issues/30), is done.**
 
 The 74HC151 figure is interpolated between its 2 V and 4.5 V limits at 85 °C. The cable figure is
 Cat5e's usual maximum of about 540 ns per 100 m.
