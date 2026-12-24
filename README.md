@@ -43,7 +43,8 @@ The same jack and pin numbers as STPC's J7-J10. Use a straight shielded Cat5e ca
 | 7, 8 | CS+, CS- | from STPC |
 | shell | cable shield | GND at STPC |
 
-It is not an Ethernet port. Do not plug it into a network or a PoE supply.
+**It is not an Ethernet port.** Never plug it into a network. A 24 to 48 V passive PoE supply
+destroys U3 and STPC's CS driver.
 
 ## SPI clock
 
@@ -71,17 +72,26 @@ the falling edge. So SCK out and MISO back must fit in half a clock period. The 
 - **Cable length:** each metre adds 10.8 ns. At 1 MHz the timing alone allows more than 15 m, but
   the supply drop and noise are not checked past 1 m. The bench test is
   [Slice_STPC#30](https://github.com/feastorg/Slice_STPC/issues/30).
-- **Chip select:** the AS5047P needs 350 ns from CS low to the first SCK edge, and CS high for
-  350 ns between frames. STPC's 74HC138 delays CS only, so allow 500 ns.
 
 The 74HC151 figure is interpolated between its 2 V and 4.5 V limits at 85 °C. The cable figure is
 Cat5e's usual maximum of about 540 ns per 100 m.
+
+## Firmware notes
+
+- Wait 10 ms after power-up for the first valid angle, and discard the first frame: each frame
+  returns the answer to the one before it.
+- After selecting the port, wait 600 ns before the first SCK edge. The AS5047P needs 350 ns from
+  CS low, and STPC's 74HC138 delays CS but not SCK.
+- Keep CS low for at least half a clock period after the last falling edge of SCK, then high for
+  at least 350 ns.
+- Check the even parity, and reject a frame with bit 14 (EF, the error flag) set. An unplugged
+  port reads `0xFFFF`, which passes parity but has EF set.
 
 ## Magnet and mounting
 
 - The shaft axis is the centre of U1. It is marked with a cross on the outer side. U1 faces the
   motor.
-- **Magnet:** diametric NdFeB, 8 x 3 mm or 6 x 2.5 mm, SH grade (150 °C) or better.
+- **Magnet:** diametric NdFeB, grade N35SH (150 °C), 8 x 3 mm or 6 x 2.5 mm.
 - **Air gap:** 1.0 to 1.5 mm from the magnet's face to the top of U1. The AS5047P needs 35 to
   70 mT at its die. I calculate, for a remanence of 1.17 T at 25 °C:
 
@@ -91,19 +101,25 @@ Cat5e's usual maximum of about 540 ns per 100 m.
 | 1.5 mm | 41 mT | 47 mT |
 | 2.0 mm | 35 mT | 37 mT |
 
+- A stronger grade with the 6 mm magnet needs a gap of at least 1.25 mm: at 1.0 mm I calculate
+  66 mT for a remanence of 1.32 T, and 70 mT, the limit, at about 1.38 T.
 - A hot magnet is weaker, by about 8 % at 100 °C. That leaves 37 mT for the 8 x 3 mm magnet at
   1.5 mm, but too little at 2.0 mm.
 - **Centring:** within 0.5 mm. There the datasheet's error grows from 0.8 to 1.2 degrees.
 - **Board height:** U1 is at most 1.2 mm tall, so the magnet's face sits 2.2 to 2.7 mm from the
   board. Within 9 mm of the axis no other part is taller than 1.5 mm.
-- **Holes:** four, 3.2 mm, on NEMA17's 31 mm square, for the motor's own M3 screws through
-  spacers. Two are enough. The holes are bare, so the board does not connect to the motor case.
+- **Holes:** four, 3.2 mm, on NEMA17's 31 mm square, for M3 screws in place of the
+  motor's own, longer by the spacer and the board. Two are enough.
+- **Spacers and washers:** at most 6 mm across. The ground pour stops 3.5 mm from each hole's
+  centre, so nothing on the motor's frame rests on it. A standard 7 mm M3 washer is too wide.
 - The jack side reaches 6 mm past a 42 mm motor, with the plug beyond that. Turn the board so that
   it clears the motor's leads.
 - **NEMA23:** the rear screws have no standard pattern, so an adapter plate carries the 31 mm
   square.
-- **Temperature:** 85 °C at the board, set by the jack. A motor case can reach 80 to 100 °C, so
-  make the spacers from a material that takes the heat and insulates.
+- **Temperature:** at most 70 °C around the board. U4 can lose 0.105 W, which is 35 °C over
+  ambient at its 336 °C/W, so it stays near 105 °C against its 125 °C limit. The jack is rated
+  85 °C. A motor case can reach 80 to 100 °C, so make the spacers from a material that takes the
+  heat and insulates.
 
 ## Assembly
 
@@ -111,6 +127,8 @@ Cat5e's usual maximum of about 540 ns per 100 m.
   side.
 - Snap the JLC panel's rails off and sand the edge before soldering J1, which overhangs it by
   0.5 mm.
+- D1's pads are 0.57 mm from J1's pins 10 and 11, which are soldered on D1's side. Use a fine tip
+  and look for a bridge there.
 - The MPN and LCSC numbers are in the schematic.
 
 ## History: the stepper card (tag `card-r0`)
