@@ -48,6 +48,19 @@ jobs:
   kibot:
     uses: feastorg/bread-infra/.github/workflows/kibot-ci.yml@v1.22.0
 
+  # The board's Pages site: its KiBot outputs and renders, and redirects to its pages on
+  # feastorg.github.io, which publishes its docs. Only for the canonical branch.
+  deploy-pages:
+    if: github.event_name != 'pull_request'
+    uses: feastorg/bread-infra/.github/workflows/deploy-pages.yml@v1.22.0
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    needs: [kibot]
+    with:
+      kibot_run_id: ${{ needs.kibot.outputs.kibot_run_id }}
+
   # The one check branch protection requires. It passes only if every job it
   # needs ended as success or skipped. A job added above joins `needs:`.
   ok:
