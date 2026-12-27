@@ -9,7 +9,8 @@ one side · details in [`grain.yaml`](grain.yaml)
 
 ## Status
 
-- Revision: r1. Not yet ordered, built or tested.
+- Revision: r1. Not yet ordered, built or tested. The first steps are in the
+  [first power-up](docs/testing.md).
 - The magnet holder, spacers and centring jig are in
   [#3](https://github.com/feastorg/stepper-encoder/issues/3).
 
