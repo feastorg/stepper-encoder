@@ -95,8 +95,8 @@ repeat it before you go on.
    its MOTOR 0 socket, TP3's wire goes into the 4th hole of the row with "DIR", counted from the end
    across from "VM", which is GPIO7 through the bridge as delivered; TP2's into the hole across from
    "DIR" (GND). Switch on and type the lines.
-   - `rd(0xFFFC); d = rd(); print(d & 255, d >> 8 & 15)`: the first number is AGC, well away from 0 and
-     255. The second is 1: ready, with no magnet fault. With 5 the field is too strong, with 9 too weak:
+   - `rd(0xFFFC); d = rd(); print(d & 255, d >> 8 & 15)`: the first number is AGC, well away from 0
+     and 255. The second is 1: ready, with no magnet fault. With 5 the field is too strong, with 9 too weak:
      change the gap and read again. 0: not ready, read again. 2 or 3: the sensor's calculation overflows;
      centre the magnet.
    - Turn the shaft by hand, slowly, one full turn: AGC stays away from both ends, and `angle()` follows.
