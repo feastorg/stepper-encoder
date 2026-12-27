@@ -13,7 +13,7 @@ version:
 
 # ── Licensing ─────────────────────────────────────────────────────────────────
 license:
-  hardware: "GPL-3.0-only"
+  hardware: "CERN-OHL-S-2.0"
   firmware: null
   documentation: null
 

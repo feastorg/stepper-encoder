@@ -182,4 +182,4 @@ Its KiCad files are at tag `card-r0`.
 
 ## License
 
-GPL-3.0-only. See [LICENSE](LICENSE).
+Hardware under CERN-OHL-S-2.0, software under GPL-3.0-or-later: see [LICENSING.md](LICENSING.md).
