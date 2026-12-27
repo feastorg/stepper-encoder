@@ -1,5 +1,6 @@
-.DS_Store
-# Copy to .gitignore in a BREAD board repo.
+# .gitignore of a BREAD board repo: copy it, and put a repo's own lines, each with its reason, under
+# "This repo" at the end. validate_board.py warns if a line of the template is missing, or if the repo
+# tracks a file that it ignores. To track one on purpose, add `!path` under "This repo".
 
 # ── KiCad 10 local history ───────────────────────────────────────────────────
 # KiCad 10 added a Local History feature (common/local_history.cpp). On first
@@ -17,14 +18,18 @@
 # ── KiCad backup and swap files ──────────────────────────────────────────────
 *.bak
 *.bck
-*.kicad_pcb-bak
-*.sch-bak
+# .kicad_sch-bak, .kicad_pcb-bak, .kicad_pro-bak, .sch-bak
+*-bak
 *~
 *-backups/
 
-# ── KiCad autosave ───────────────────────────────────────────────────────────
+# ── KiCad autosave, lock and cache files ─────────────────────────────────────
+_autosave-*
 *.tmp
 *.sav
+# Written while a project is open (~<project>.kicad_pro.lck).
+*.lck
+*-cache.lib
 
 # ── Machine-local KiCad configuration ────────────────────────────────────────
 # Library tables hold absolute paths, so they differ per machine and must not be
@@ -41,8 +46,28 @@ design-block-lib-table
 # board. If it is already tracked: git rm --cached hardware/*.kicad_prl
 *.kicad_prl
 
-# ── KiBot output ─────────────────────────────────────────────────────────────
+# ── Fabrication outputs ──────────────────────────────────────────────────────
+# The release build makes them from the board. An old set in the repo can be ordered by mistake.
 Generated/
+*.gbr
+*.gbrjob
+*.drl
+outputs.zip
+
+# ── Builds and checks ────────────────────────────────────────────────────────
+# PlatformIO, the firmware's host tests (test/host/build), hardware/sim/check.py (build/),
+# and reports of local checks (_gate_out/).
+.pio/
+build/
+_gate_out/
+__pycache__/
+.ipynb_checkpoints/
+
+# ── Editors and operating systems ────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+.obsidian/
 
 # ── Misc ─────────────────────────────────────────────────────────────────────
 *.log
